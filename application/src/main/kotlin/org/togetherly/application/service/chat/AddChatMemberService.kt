@@ -12,6 +12,12 @@ import org.togetherly.domain.port.outbound.UserRepository
 import org.togetherly.domain.service.ChatDomainService
 import org.springframework.stereotype.Service
 
+/**
+ * Service implementation of [AddChatMemberUseCase].
+ *
+ * Verifies permissions, validates the new member exists, adds them to the chat,
+ * and publishes a member-joined event.
+ */
 @Service
 class AddChatMemberService(
     private val chatRepository: ChatRepository,
@@ -20,6 +26,14 @@ class AddChatMemberService(
     private val eventPublisher: EventPublisherPort
 ) : AddChatMemberUseCase {
 
+    /**
+     * Adds a new member to a group chat after verifying the requester has permission.
+     *
+     * @param command the member addition details
+     * @throws DomainException.ChatNotFoundException if the chat does not exist
+     * @throws DomainException.InsufficientChatPermissionException if the requester lacks permission
+     * @throws DomainException.UserNotFoundException if the new member does not exist
+     */
     override suspend fun execute(command: AddChatMemberCommand) {
         val chatId = ChatId.from(command.chatId)
         val requesterId = UserId.from(command.requesterId)

@@ -9,7 +9,15 @@ import org.togetherly.domain.model.user.UserId
 import org.togetherly.infrastructure.persistence.entity.ChatJpaEntity
 import org.togetherly.infrastructure.persistence.entity.ChatMemberJpaEntity
 
+/**
+ * Mapper that converts between chat/chat-member JPA entities and their domain counterparts.
+ *
+ * Handles the bidirectional mapping of [ChatJpaEntity] to [Chat] and
+ * [ChatMemberJpaEntity] to [ChatMember], including the parent-child relationship
+ * between chats and their members.
+ */
 object ChatPersistenceMapper {
+    /** Converts this [ChatJpaEntity] to a domain [Chat], including all nested members. */
     fun ChatJpaEntity.toDomain(): Chat = Chat(
         id = ChatId(id),
         type = ChatType.valueOf(type),
@@ -20,6 +28,11 @@ object ChatPersistenceMapper {
         createdAt = createdAt
     )
 
+    /**
+     * Converts this [ChatMemberJpaEntity] to a domain [ChatMember].
+     *
+     * @param chatId The parent chat's domain ID, passed explicitly to avoid lazy-loading the entity.
+     */
     fun ChatMemberJpaEntity.toDomain(chatId: ChatId): ChatMember = ChatMember(
         userId = UserId(userId),
         chatId = chatId,
@@ -27,6 +40,7 @@ object ChatPersistenceMapper {
         joinedAt = joinedAt
     )
 
+    /** Converts this domain [Chat] to a [ChatJpaEntity], including all member entities. */
     fun Chat.toJpa(): ChatJpaEntity {
         val chatEntity = ChatJpaEntity(
             id = id.value,
@@ -40,6 +54,11 @@ object ChatPersistenceMapper {
         return chatEntity
     }
 
+    /**
+     * Converts this domain [ChatMember] to a [ChatMemberJpaEntity].
+     *
+     * @param chatEntity The parent JPA entity to set on the many-to-one relationship.
+     */
     fun ChatMember.toJpa(chatEntity: ChatJpaEntity): ChatMemberJpaEntity = ChatMemberJpaEntity(
         userId = userId.value,
         chat = chatEntity,

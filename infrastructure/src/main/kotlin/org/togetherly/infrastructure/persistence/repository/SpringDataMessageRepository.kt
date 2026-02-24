@@ -7,6 +7,14 @@ import org.springframework.data.jpa.repository.Query
 import java.time.Instant
 import java.util.UUID
 
+/**
+ * Spring Data JPA repository for [MessageJpaEntity].
+ *
+ * Provides standard CRUD operations plus paginated queries for fetching
+ * messages by chat, ordered by sent time descending, with optional cursor-based
+ * pagination (before a given timestamp).
+ * Used internally by [org.togetherly.infrastructure.persistence.adapter.MessageRepositoryAdapter].
+ */
 interface SpringDataMessageRepository : JpaRepository<MessageJpaEntity, UUID> {
     @Query("""
         SELECT m FROM MessageJpaEntity m

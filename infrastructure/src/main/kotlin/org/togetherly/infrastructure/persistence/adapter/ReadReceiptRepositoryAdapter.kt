@@ -11,6 +11,13 @@ import org.togetherly.infrastructure.persistence.mapper.ReadReceiptPersistenceMa
 import org.togetherly.infrastructure.persistence.repository.SpringDataReadReceiptRepository
 import org.springframework.stereotype.Repository
 
+/**
+ * Infrastructure adapter that bridges the domain [ReadReceiptRepository] port to Spring Data JPA.
+ *
+ * Delegates all persistence operations to [SpringDataReadReceiptRepository] and uses
+ * [ReadReceiptPersistenceMapper] to convert between domain and JPA entity representations.
+ * All operations are dispatched on [Dispatchers.IO] to avoid blocking the caller's coroutine context.
+ */
 @Repository
 class ReadReceiptRepositoryAdapter(
     private val springRepo: SpringDataReadReceiptRepository

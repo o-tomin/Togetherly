@@ -15,6 +15,12 @@ import org.togetherly.domain.port.outbound.UserRepository
 import org.togetherly.domain.service.ChatDomainService
 import org.springframework.stereotype.Service
 
+/**
+ * Service implementation of [CreateGroupChatUseCase].
+ *
+ * Validates the group name, verifies all members exist, creates the group chat,
+ * and publishes creation and member-joined events.
+ */
 @Service
 class CreateGroupChatService(
     private val chatRepository: ChatRepository,
@@ -23,6 +29,14 @@ class CreateGroupChatService(
     private val eventPublisher: EventPublisherPort
 ) : CreateGroupChatUseCase {
 
+    /**
+     * Creates a new group chat with the specified name and initial members.
+     *
+     * @param command the group creation details
+     * @return the newly created group chat's summary
+     * @throws DomainException.InvalidGroupNameException if the group name fails validation
+     * @throws DomainException.UserNotFoundException if the creator or any initial member does not exist
+     */
     override suspend fun execute(command: CreateGroupChatCommand): ChatResult {
         if (!chatDomainService.validateGroupName(command.name)) {
             throw DomainException.InvalidGroupNameException(command.name)

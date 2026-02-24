@@ -16,6 +16,12 @@ import org.togetherly.domain.port.outbound.MessageRepository
 import org.togetherly.domain.service.MessageDomainService
 import org.springframework.stereotype.Service
 
+/**
+ * Service implementation of [SendMessageUseCase].
+ *
+ * Validates chat membership, builds message content, persists the message,
+ * and publishes a message-sent event.
+ */
 @Service
 class SendMessageService(
     private val messageRepository: MessageRepository,
@@ -24,6 +30,15 @@ class SendMessageService(
     private val eventPublisher: EventPublisherPort
 ) : SendMessageUseCase {
 
+    /**
+     * Sends a new message to a chat after validating membership and content.
+     *
+     * @param command the message details
+     * @return the sent message's details
+     * @throws DomainException.ChatNotFoundException if the chat does not exist
+     * @throws DomainException.NotChatMemberException if the sender is not a chat member
+     * @throws DomainException.InvalidMessageContentException if the content fails validation
+     */
     override suspend fun execute(command: SendMessageCommand): MessageResult {
         val chatId = ChatId.from(command.chatId)
         val senderId = UserId.from(command.senderId)

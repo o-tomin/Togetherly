@@ -8,11 +8,28 @@ import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 
+/**
+ * Spring Security configuration for the Togetherly application.
+ *
+ * Configures a stateless security filter chain with:
+ * - CSRF disabled (stateless JWT-based auth, no server-side sessions).
+ * - Session management set to [SessionCreationPolicy.STATELESS].
+ * - Frame options disabled (for H2 console access during development).
+ * - All requests permitted (authorization enforced at the application layer).
+ * - [JwtAuthenticationFilter] registered before the default username/password filter
+ *   to extract and validate JWT tokens from the `Authorization` header.
+ */
 @Configuration
 @EnableWebSecurity
 class SecurityConfig(
     private val jwtAuthFilter: JwtAuthenticationFilter
 ) {
+    /**
+     * Builds and returns the [SecurityFilterChain] bean with the configured security rules.
+     *
+     * @param http The [HttpSecurity] builder provided by Spring Security.
+     * @return The constructed [SecurityFilterChain].
+     */
     @Bean
     fun filterChain(http: HttpSecurity): SecurityFilterChain {
         http

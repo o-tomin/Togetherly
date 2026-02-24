@@ -7,10 +7,20 @@ import org.springframework.context.event.EventListener
 import org.springframework.messaging.simp.SimpMessagingTemplate
 import org.springframework.stereotype.Component
 
+/**
+ * Listens for chat-related domain events and broadcasts them to WebSocket subscribers.
+ *
+ * Converts [MessageSentEvent], [MessageDeliveredEvent], and [MessageReadEvent] into
+ * STOMP messages sent to topic destinations so connected clients receive real-time updates.
+ */
 @Component
 class ChatWebSocketHandler(
     private val messagingTemplate: SimpMessagingTemplate
 ) {
+    /**
+     * Handles a [MessageSentEvent] by broadcasting a notification to
+     * `/topic/chat/{chatId}/messages` with the message and sender IDs.
+     */
     @EventListener
     fun handleMessageSent(event: MessageSentEvent) {
         messagingTemplate.convertAndSend(
@@ -19,6 +29,10 @@ class ChatWebSocketHandler(
         )
     }
 
+    /**
+     * Handles a [MessageDeliveredEvent] by broadcasting a delivery status update to
+     * `/topic/message/{messageId}/status`.
+     */
     @EventListener
     fun handleMessageDelivered(event: MessageDeliveredEvent) {
         messagingTemplate.convertAndSend(
@@ -27,6 +41,10 @@ class ChatWebSocketHandler(
         )
     }
 
+    /**
+     * Handles a [MessageReadEvent] by broadcasting a read status update to
+     * `/topic/message/{messageId}/status`.
+     */
     @EventListener
     fun handleMessageRead(event: MessageReadEvent) {
         messagingTemplate.convertAndSend(

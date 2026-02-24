@@ -9,7 +9,21 @@ import org.togetherly.domain.model.message.MessageStatus
 import org.togetherly.domain.model.user.UserId
 import org.togetherly.infrastructure.persistence.entity.MessageJpaEntity
 
+/**
+ * Mapper that converts between [MessageJpaEntity] (persistence model) and [Message] (domain model).
+ *
+ * Handles the polymorphic [MessageContent] mapping: the `contentType` discriminator column
+ * determines whether the message is reconstructed as [MessageContent.Text] or [MessageContent.Media].
+ */
 object MessagePersistenceMapper {
+    /**
+     * Converts this [MessageJpaEntity] to a domain [Message].
+     *
+     * Reconstructs the appropriate [MessageContent] subtype based on the `contentType` discriminator.
+     * Read receipts are initialized as empty and should be populated separately.
+     *
+     * @return The corresponding domain [Message].
+     */
     fun MessageJpaEntity.toDomain(): Message {
         val content = when (contentType) {
             "TEXT" -> MessageContent.Text(textBody ?: "")
@@ -34,6 +48,7 @@ object MessagePersistenceMapper {
         )
     }
 
+    /** Converts this domain [Message] to a [MessageJpaEntity], flattening [MessageContent] fields into columns. */
     fun Message.toJpa(): MessageJpaEntity = MessageJpaEntity(
         id = id.value,
         chatId = chatId.value,

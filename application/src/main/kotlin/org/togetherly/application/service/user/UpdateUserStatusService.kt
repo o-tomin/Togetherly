@@ -11,6 +11,12 @@ import org.togetherly.domain.port.outbound.UserPresencePort
 import org.togetherly.domain.port.outbound.UserRepository
 import org.springframework.stereotype.Service
 
+/**
+ * Service implementation of [UpdateUserStatusUseCase].
+ *
+ * Updates a user's presence status, persists the change, updates the presence store,
+ * and publishes a status change event.
+ */
 @Service
 class UpdateUserStatusService(
     private val userRepository: UserRepository,
@@ -18,6 +24,12 @@ class UpdateUserStatusService(
     private val eventPublisher: EventPublisherPort
 ) : UpdateUserStatusUseCase {
 
+    /**
+     * Updates the user's status to the specified value and notifies subscribers.
+     *
+     * @param command the status update details
+     * @throws DomainException.UserNotFoundException if the user does not exist
+     */
     override suspend fun execute(command: UpdateUserStatusCommand) {
         val userId = UserId.from(command.userId)
         val user = userRepository.findById(userId)

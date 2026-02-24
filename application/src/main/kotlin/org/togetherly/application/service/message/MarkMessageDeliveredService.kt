@@ -11,12 +11,23 @@ import org.togetherly.domain.port.outbound.MessageRepository
 import org.springframework.stereotype.Service
 import java.time.Instant
 
+/**
+ * Service implementation of [MarkMessageDeliveredUseCase].
+ *
+ * Marks a message as delivered and publishes a delivery event.
+ */
 @Service
 class MarkMessageDeliveredService(
     private val messageRepository: MessageRepository,
     private val eventPublisher: EventPublisherPort
 ) : MarkMessageDeliveredUseCase {
 
+    /**
+     * Marks the specified message as delivered to a user.
+     *
+     * @param command the delivery details
+     * @throws DomainException.MessageNotFoundException if the message does not exist
+     */
     override suspend fun execute(command: MarkDeliveredCommand) {
         val messageId = MessageId.from(command.messageId)
         val message = messageRepository.findById(messageId)

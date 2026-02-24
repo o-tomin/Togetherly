@@ -8,11 +8,23 @@ import org.togetherly.domain.model.user.User
 import org.togetherly.domain.port.outbound.UserRepository
 import org.springframework.stereotype.Service
 
+/**
+ * Service implementation of [RegisterUserUseCase].
+ *
+ * Validates username uniqueness and creates a new user account.
+ */
 @Service
 class RegisterUserService(
     private val userRepository: UserRepository
 ) : RegisterUserUseCase {
 
+    /**
+     * Registers a new user after verifying the username is not already taken.
+     *
+     * @param command the registration details
+     * @return the newly created user's profile
+     * @throws DomainException.UsernameAlreadyExistsException if the username is already in use
+     */
     override suspend fun execute(command: RegisterUserCommand): UserProfileResult {
         if (userRepository.existsByUsername(command.username)) {
             throw DomainException.UsernameAlreadyExistsException(command.username)

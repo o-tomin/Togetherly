@@ -6,8 +6,20 @@ import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 import org.springframework.web.filter.CorsFilter
 
+/**
+ * Configures Cross-Origin Resource Sharing (CORS) for the application.
+ *
+ * Permits all origins, standard HTTP methods, and all headers with credentials support.
+ * This permissive configuration is suitable for development; restrict allowed origins
+ * before deploying to production.
+ */
 @Configuration
 class CorsConfig {
+    /**
+     * Creates a [CorsFilter] bean that applies the CORS configuration to all endpoints.
+     *
+     * @return The configured [CorsFilter].
+     */
     @Bean
     fun corsFilter(): CorsFilter {
         val config = CorsConfiguration().apply {

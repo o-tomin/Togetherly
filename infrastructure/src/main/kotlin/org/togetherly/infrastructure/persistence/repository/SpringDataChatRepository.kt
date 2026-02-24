@@ -5,6 +5,13 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import java.util.UUID
 
+/**
+ * Spring Data JPA repository for [ChatJpaEntity].
+ *
+ * Provides standard CRUD operations plus custom JPQL queries for finding chats
+ * by member user ID and for locating an existing direct chat between two users.
+ * Used internally by [org.togetherly.infrastructure.persistence.adapter.ChatRepositoryAdapter].
+ */
 interface SpringDataChatRepository : JpaRepository<ChatJpaEntity, UUID> {
     @Query("SELECT c FROM ChatJpaEntity c JOIN c.members m WHERE m.userId = :userId")
     fun findAllByMemberUserId(userId: UUID): List<ChatJpaEntity>

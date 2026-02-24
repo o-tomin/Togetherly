@@ -8,6 +8,17 @@ import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBr
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer
 
+/**
+ * Configures WebSocket messaging with STOMP protocol support.
+ *
+ * Sets up:
+ * - A simple in-memory message broker with `/topic` and `/queue` destination prefixes.
+ * - Application destination prefix `/app` for messages routed to `@MessageMapping` methods.
+ * - User destination prefix `/user` for user-targeted messaging.
+ * - A SockJS-enabled STOMP endpoint at `/ws`.
+ * - The [AuthChannelInterceptor] on the inbound client channel for JWT authentication
+ *   during STOMP CONNECT.
+ */
 @Configuration
 @EnableWebSocketMessageBroker
 class WebSocketConfig(

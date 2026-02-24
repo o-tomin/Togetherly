@@ -14,12 +14,25 @@ import org.springframework.messaging.handler.annotation.Payload
 import org.springframework.stereotype.Controller
 import java.security.Principal
 
+/**
+ * WebSocket controller for real-time message operations including sending messages
+ * and updating delivery/read status via STOMP message mapping.
+ */
 @Controller
 class MessageWebSocketController(
     private val sendMessage: SendMessageUseCase,
     private val markDelivered: MarkMessageDeliveredUseCase,
     private val markRead: MarkMessageReadUseCase
 ) {
+    /**
+     * Handles an incoming message sent over WebSocket to a specific chat.
+     *
+     * Destination: `/chat/{chatId}/send`
+     *
+     * @param chatId the target chat identifier
+     * @param payload the message content payload
+     * @param principal the authenticated WebSocket user
+     */
     @MessageMapping("/chat/{chatId}/send")
     fun handleSendMessage(
         @DestinationVariable chatId: String,
@@ -40,6 +53,14 @@ class MessageWebSocketController(
         )
     }
 
+    /**
+     * Marks a message as delivered to the connected user.
+     *
+     * Destination: `/message/{messageId}/delivered`
+     *
+     * @param messageId the identifier of the delivered message
+     * @param principal the authenticated WebSocket user
+     */
     @MessageMapping("/message/{messageId}/delivered")
     fun handleDelivered(
         @DestinationVariable messageId: String,
@@ -48,6 +69,14 @@ class MessageWebSocketController(
         markDelivered.execute(MarkDeliveredCommand(messageId, principal.name))
     }
 
+    /**
+     * Marks a message as read by the connected user.
+     *
+     * Destination: `/message/{messageId}/read`
+     *
+     * @param messageId the identifier of the read message
+     * @param principal the authenticated WebSocket user
+     */
     @MessageMapping("/message/{messageId}/read")
     fun handleRead(
         @DestinationVariable messageId: String,

@@ -10,12 +10,26 @@ import org.togetherly.domain.port.outbound.ChatRepository
 import org.togetherly.domain.port.outbound.UserRepository
 import org.springframework.stereotype.Service
 
+/**
+ * Service implementation of [GetChatDetailsUseCase].
+ *
+ * Retrieves detailed chat information including the full member list with display names.
+ */
 @Service
 class GetChatDetailsService(
     private val chatRepository: ChatRepository,
     private val userRepository: UserRepository
 ) : GetChatDetailsUseCase {
 
+    /**
+     * Returns the chat details including all members, after verifying the requester is a member.
+     *
+     * @param chatId the ID of the chat
+     * @param requesterId the ID of the requesting user
+     * @return the detailed chat information
+     * @throws DomainException.ChatNotFoundException if the chat does not exist
+     * @throws DomainException.NotChatMemberException if the requester is not a chat member
+     */
     override suspend fun execute(chatId: String, requesterId: String): ChatDetailResult {
         val chat = chatRepository.findById(ChatId.from(chatId))
             ?: throw DomainException.ChatNotFoundException(chatId)

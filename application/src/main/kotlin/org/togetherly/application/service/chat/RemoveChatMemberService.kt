@@ -12,6 +12,12 @@ import org.togetherly.domain.port.outbound.ChatRepository
 import org.togetherly.domain.service.ChatDomainService
 import org.springframework.stereotype.Service
 
+/**
+ * Service implementation of [RemoveChatMemberUseCase].
+ *
+ * Verifies permissions, ensures the target is not the chat owner, removes the member,
+ * and publishes a member-left event.
+ */
 @Service
 class RemoveChatMemberService(
     private val chatRepository: ChatRepository,
@@ -19,6 +25,14 @@ class RemoveChatMemberService(
     private val eventPublisher: EventPublisherPort
 ) : RemoveChatMemberUseCase {
 
+    /**
+     * Removes a member from a group chat after verifying the requester has permission.
+     *
+     * @param command the member removal details
+     * @throws DomainException.ChatNotFoundException if the chat does not exist
+     * @throws DomainException.InsufficientChatPermissionException if the requester lacks permission
+     * @throws DomainException.CannotRemoveChatOwnerException if the target member is the chat owner
+     */
     override suspend fun execute(command: RemoveChatMemberCommand) {
         val chatId = ChatId.from(command.chatId)
         val requesterId = UserId.from(command.requesterId)

@@ -13,6 +13,12 @@ import org.togetherly.domain.port.outbound.ReadReceiptRepository
 import org.springframework.stereotype.Service
 import java.time.Instant
 
+/**
+ * Service implementation of [MarkMessageReadUseCase].
+ *
+ * Records a read receipt for a message, skipping if the user has already read it,
+ * and publishes a read event.
+ */
 @Service
 class MarkMessageReadService(
     private val messageRepository: MessageRepository,
@@ -20,6 +26,12 @@ class MarkMessageReadService(
     private val eventPublisher: EventPublisherPort
 ) : MarkMessageReadUseCase {
 
+    /**
+     * Records a read receipt for the specified message. No-op if the user has already read it.
+     *
+     * @param command the read receipt details
+     * @throws DomainException.MessageNotFoundException if the message does not exist
+     */
     override suspend fun execute(command: MarkReadCommand) {
         val messageId = MessageId.from(command.messageId)
         val userId = UserId.from(command.userId)

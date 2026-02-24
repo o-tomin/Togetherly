@@ -12,6 +12,18 @@ import jakarta.persistence.Table
 import java.time.Instant
 import java.util.UUID
 
+/**
+ * JPA entity mapped to the `chat_members` table.
+ *
+ * Represents the membership of a user in a chat, including their role and join timestamp.
+ * Has a many-to-one relationship back to [ChatJpaEntity], lazily fetched.
+ *
+ * @property id Auto-generated surrogate primary key.
+ * @property userId UUID of the member user.
+ * @property chat The parent [ChatJpaEntity] this membership belongs to.
+ * @property role Member's role in the chat (e.g., "ADMIN", "MEMBER").
+ * @property joinedAt Timestamp when the user joined the chat.
+ */
 @Entity
 @Table(name = "chat_members")
 class ChatMemberJpaEntity(

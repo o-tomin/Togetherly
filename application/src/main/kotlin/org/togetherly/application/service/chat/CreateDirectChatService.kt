@@ -14,6 +14,12 @@ import org.togetherly.domain.port.outbound.UserRepository
 import org.togetherly.domain.service.ChatDomainService
 import org.springframework.stereotype.Service
 
+/**
+ * Service implementation of [CreateDirectChatUseCase].
+ *
+ * Validates both users exist and no duplicate direct chat exists, then creates the chat
+ * and publishes a creation event.
+ */
 @Service
 class CreateDirectChatService(
     private val chatRepository: ChatRepository,
@@ -22,6 +28,14 @@ class CreateDirectChatService(
     private val eventPublisher: EventPublisherPort
 ) : CreateDirectChatUseCase {
 
+    /**
+     * Creates a direct chat between two users.
+     *
+     * @param command the direct chat creation details
+     * @return the newly created chat's summary
+     * @throws DomainException.UserNotFoundException if either user does not exist
+     * @throws DomainException.DirectChatAlreadyExistsException if a direct chat already exists between the users
+     */
     override suspend fun execute(command: CreateDirectChatCommand): ChatResult {
         val requesterId = UserId.from(command.requesterId)
         val otherId = UserId.from(command.otherUserId)

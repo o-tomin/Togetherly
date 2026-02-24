@@ -11,6 +11,13 @@ import org.togetherly.infrastructure.persistence.repository.SpringDataUserReposi
 import org.springframework.stereotype.Repository
 import kotlin.jvm.optionals.getOrNull
 
+/**
+ * Infrastructure adapter that bridges the domain [UserRepository] port to Spring Data JPA.
+ *
+ * Delegates all persistence operations to [SpringDataUserRepository] and uses
+ * [UserPersistenceMapper] to convert between domain and JPA entity representations.
+ * All operations are dispatched on [Dispatchers.IO] to avoid blocking the caller's coroutine context.
+ */
 @Repository
 class UserRepositoryAdapter(
     private val springRepo: SpringDataUserRepository

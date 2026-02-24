@@ -13,6 +13,14 @@ import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Repository
 import kotlin.jvm.optionals.getOrNull
 
+/**
+ * Infrastructure adapter that bridges the domain [MessageRepository] port to Spring Data JPA.
+ *
+ * Delegates all persistence operations to [SpringDataMessageRepository] and uses
+ * [MessagePersistenceMapper] to convert between domain and JPA entity representations.
+ * Supports cursor-based pagination via an optional `beforeId` parameter.
+ * All operations are dispatched on [Dispatchers.IO] to avoid blocking the caller's coroutine context.
+ */
 @Repository
 class MessageRepositoryAdapter(
     private val springRepo: SpringDataMessageRepository
