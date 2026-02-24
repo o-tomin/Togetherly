@@ -52,65 +52,88 @@ The project follows **Hexagonal Architecture** (Ports & Adapters) with strict de
 
 ## Project Structure
 
+The project is split into **5 Gradle modules** that enforce layer boundaries at compile time:
+
 ```
-src/main/kotlin/org/togetherly/
-├── TogetherlyApplication.kt                 # Spring Boot entry point
+Togetherly/
+├── settings.gradle.kts                      # Module includes
+├── build.gradle.kts                         # Shared Kotlin/JVM config
 │
 ├── domain/                                  # No framework dependencies
-│   ├── model/
-│   │   ├── user/                            # User, UserId, UserStatus
-│   │   ├── chat/                            # Chat, ChatId, ChatType, ChatMember, MemberRole
-│   │   └── message/                         # Message, MessageId, MessageContent, MessageStatus,
-│   │                                        #   MediaType, ReadReceipt
-│   ├── port/outbound/                       # Repository & infrastructure port interfaces
-│   ├── service/                             # Domain service interfaces
-│   ├── event/                               # Domain events (sealed interface)
-│   └── exception/                           # Domain exceptions (sealed class)
+│   └── src/main/kotlin/org/togetherly/domain/
+│       ├── model/
+│       │   ├── user/                        # User, UserId, UserStatus
+│       │   ├── chat/                        # Chat, ChatId, ChatType, ChatMember, MemberRole
+│       │   └── message/                     # Message, MessageId, MessageContent, MessageStatus,
+│       │                                    #   MediaType, ReadReceipt
+│       ├── port/outbound/                   # Repository & infrastructure port interfaces
+│       ├── service/                         # Domain service interfaces
+│       ├── event/                           # Domain events (sealed interface)
+│       └── exception/                       # Domain exceptions (sealed class)
 │
-├── application/                             # Depends only on domain
-│   ├── dto/                                 # Command & result data classes
-│   │   ├── user/
-│   │   ├── chat/
-│   │   └── message/
-│   ├── port/
-│   │   ├── inbound/                         # Use case interfaces
-│   │   │   ├── user/                        # Register, GetProfile, UpdateStatus
-│   │   │   ├── chat/                        # CreateDirect, CreateGroup, AddMember,
-│   │   │   │                                #   RemoveMember, GetUserChats, GetChatDetails
-│   │   │   └── message/                     # SendMessage, GetChatMessages,
-│   │   │                                    #   MarkDelivered, MarkRead
-│   │   └── outbound/                        # EventPublisherPort, ClockPort
-│   └── service/                             # Use case implementations (@Service)
-│       ├── user/
-│       ├── chat/
-│       └── message/
+├── application/                             # Depends on: domain
+│   └── src/main/kotlin/org/togetherly/application/
+│       ├── dto/                             # Command & result data classes
+│       │   ├── user/
+│       │   ├── chat/
+│       │   └── message/
+│       ├── port/
+│       │   ├── inbound/                     # Use case interfaces
+│       │   │   ├── user/                    # Register, GetProfile, UpdateStatus
+│       │   │   ├── chat/                    # CreateDirect, CreateGroup, AddMember,
+│       │   │   │                            #   RemoveMember, GetUserChats, GetChatDetails
+│       │   │   └── message/                 # SendMessage, GetChatMessages,
+│       │   │                                #   MarkDelivered, MarkRead
+│       │   └── outbound/                    # EventPublisherPort, ClockPort
+│       └── service/                         # Use case implementations (@Service)
+│           ├── user/
+│           ├── chat/
+│           └── message/
 │
-├── infrastructure/                          # Framework & external adapters
-│   ├── persistence/
-│   │   ├── entity/                          # JPA entities
-│   │   ├── repository/                      # Spring Data JpaRepository interfaces
-│   │   ├── mapper/                          # Domain ↔ JPA entity mappers
-│   │   └── adapter/                         # Repository port implementations
-│   ├── websocket/
-│   │   ├── config/                          # STOMP/WebSocket configuration
-│   │   ├── handler/                         # Event listeners → WebSocket broadcast
-│   │   └── interceptor/                     # JWT auth for STOMP connections
-│   ├── security/                            # SecurityConfig, JWT filter & provider
-│   ├── adapter/                             # External service stubs (media, notifications,
-│   │                                        #   presence, event publisher, clock)
-│   └── config/                              # Jackson, CORS configuration
+├── presentation/                            # Depends on: application, domain
+│   └── src/main/kotlin/org/togetherly/presentation/
+│       ├── rest/
+│       │   ├── controller/                  # UserController, ChatController, MessageController
+│       │   ├── dto/request/                 # API request bodies
+│       │   ├── dto/response/                # API response bodies
+│       │   ├── mapper/                      # Request/Response ↔ Application DTO mappers
+│       │   └── advice/                      # GlobalExceptionHandler
+│       └── websocket/
+│           ├── controller/                  # STOMP message handlers
+│           └── dto/                         # WebSocket payloads
 │
-└── presentation/                            # API layer
-    ├── rest/
-    │   ├── controller/                      # UserController, ChatController, MessageController
-    │   ├── dto/request/                     # API request bodies
-    │   ├── dto/response/                    # API response bodies
-    │   ├── mapper/                          # Request/Response ↔ Application DTO mappers
-    │   └── advice/                          # GlobalExceptionHandler
-    └── websocket/
-        ├── controller/                      # STOMP message handlers
-        └── dto/                             # WebSocket payloads
+├── infrastructure/                          # Depends on: domain, application
+│   └── src/main/kotlin/org/togetherly/infrastructure/
+│       ├── persistence/
+│       │   ├── entity/                      # JPA entities
+│       │   ├── repository/                  # Spring Data JpaRepository interfaces
+│       │   ├── mapper/                      # Domain ↔ JPA entity mappers
+│       │   └── adapter/                     # Repository port implementations
+│       ├── websocket/
+│       │   ├── config/                      # STOMP/WebSocket configuration
+│       │   ├── handler/                     # Event listeners → WebSocket broadcast
+│       │   └── interceptor/                 # JWT auth for STOMP connections
+│       ├── security/                        # SecurityConfig, JWT filter & provider
+│       ├── adapter/                         # External service stubs (media, notifications,
+│       │                                    #   presence, event publisher, clock)
+│       └── config/                          # Jackson, CORS configuration
+│
+└── app/                                     # Depends on: all modules
+    └── src/main/
+        ├── kotlin/org/togetherly/
+        │   └── TogetherlyApplication.kt     # Spring Boot entry point
+        └── resources/                       # application.yml, profiles
 ```
+
+### Module Dependencies
+
+| Module | Depends On | Key Libraries |
+|---|---|---|
+| `domain` | — | Pure Kotlin (no framework dependencies) |
+| `application` | `domain` | Spring Context, Kotlinx Coroutines |
+| `presentation` | `application`, `domain` | Spring Web, WebSocket, Validation, Security |
+| `infrastructure` | `domain`, `application` | Spring Data JPA, Security, WebSocket, Jackson |
+| `app` | all modules | Spring Boot (produces bootable JAR) |
 
 ---
 
@@ -358,7 +381,7 @@ All destinations are prefixed with `/app`:
 ### Run in Development Mode
 
 ```bash
-./gradlew bootRun
+./gradlew :app:bootRun
 ```
 
 The application starts on `http://localhost:8080` with:
@@ -391,7 +414,7 @@ Set the following environment variables:
 Activate the `prod` profile:
 
 ```bash
-java -jar build/libs/togetherly-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
+java -jar app/build/libs/app-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
 ```
 
 This connects to `jdbc:postgresql://localhost:5432/togetherly` and uses `validate` DDL mode (schema must exist).
